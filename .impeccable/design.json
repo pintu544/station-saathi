@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-30T00:56:53Z",
+  "title": "Station Saathi design system",
+  "extensions": {
+    "colorMeta": {
+      "green": {
+        "role": "primary",
+        "displayName": "Mint green",
+        "tonalRamp": [
+          "oklch(15% 0.0376 160.0)",
+          "oklch(26% 0.0753 160.0)",
+          "oklch(38% 0.1145 160.0)",
+          "oklch(49% 0.1440 160.0)",
+          "oklch(61% 0.1636 160.0)",
+          "oklch(72% 0.1423 160.0)",
+          "oklch(84% 0.0883 160.0)",
+          "oklch(95% 0.0262 160.0)"
+        ]
+      },
+      "amber": {
+        "role": "secondary",
+        "displayName": "Warning amber",
+        "tonalRamp": [
+          "oklch(15% 0.0328 75.2)",
+          "oklch(26% 0.0655 75.2)",
+          "oklch(38% 0.0997 75.2)",
+          "oklch(49% 0.1254 75.2)",
+          "oklch(61% 0.1425 75.2)",
+          "oklch(72% 0.1240 75.2)",
+          "oklch(84% 0.0769 75.2)",
+          "oklch(95% 0.0228 75.2)"
+        ]
+      },
+      "red": {
+        "role": "tertiary",
+        "displayName": "Critical red",
+        "tonalRamp": [
+          "oklch(15% 0.0390 18.8)",
+          "oklch(26% 0.0780 18.8)",
+          "oklch(38% 0.1187 18.8)",
+          "oklch(49% 0.1492 18.8)",
+          "oklch(61% 0.1696 18.8)",
+          "oklch(72% 0.1475 18.8)",
+          "oklch(84% 0.0916 18.8)",
+          "oklch(95% 0.0271 18.8)"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Midnight slate",
+        "tonalRamp": [
+          "oklch(15% 0.0042 259.7)",
+          "oklch(26% 0.0085 259.7)",
+          "oklch(38% 0.0129 259.7)",
+          "oklch(49% 0.0162 259.7)",
+          "oklch(61% 0.0185 259.7)",
+          "oklch(72% 0.0161 259.7)",
+          "oklch(84% 0.0100 259.7)",
+          "oklch(95% 0.0030 259.7)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel slate",
+        "tonalRamp": [
+          "oklch(15% 0.0056 256.5)",
+          "oklch(26% 0.0113 256.5)",
+          "oklch(38% 0.0172 256.5)",
+          "oklch(49% 0.0216 256.5)",
+          "oklch(61% 0.0245 256.5)",
+          "oklch(72% 0.0213 256.5)",
+          "oklch(84% 0.0132 256.5)",
+          "oklch(95% 0.0039 256.5)"
+        ]
+      },
+      "subtle": {
+        "role": "neutral",
+        "displayName": "Control slate",
+        "tonalRamp": [
+          "oklch(15% 0.0070 254.7)",
+          "oklch(26% 0.0140 254.7)",
+          "oklch(38% 0.0213 254.7)",
+          "oklch(49% 0.0267 254.7)",
+          "oklch(61% 0.0304 254.7)",
+          "oklch(72% 0.0264 254.7)",
+          "oklch(84% 0.0164 254.7)",
+          "oklch(95% 0.0049 254.7)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Divider slate",
+        "tonalRamp": [
+          "oklch(15% 0.0071 256.2)",
+          "oklch(26% 0.0141 256.2)",
+          "oklch(38% 0.0215 256.2)",
+          "oklch(49% 0.0270 256.2)",
+          "oklch(61% 0.0307 256.2)",
+          "oklch(72% 0.0267 256.2)",
+          "oklch(84% 0.0166 256.2)",
+          "oklch(95% 0.0049 256.2)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Near white",
+        "tonalRamp": [
+          "oklch(15% 0.0016 247.9)",
+          "oklch(26% 0.0032 247.9)",
+          "oklch(38% 0.0048 247.9)",
+          "oklch(49% 0.0060 247.9)",
+          "oklch(61% 0.0068 247.9)",
+          "oklch(72% 0.0060 247.9)",
+          "oklch(84% 0.0037 247.9)",
+          "oklch(95% 0.0011 247.9)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted blue-grey",
+        "tonalRamp": [
+          "oklch(15% 0.0070 254.7)",
+          "oklch(26% 0.0139 254.7)",
+          "oklch(38% 0.0212 254.7)",
+          "oklch(49% 0.0266 254.7)",
+          "oklch(61% 0.0303 254.7)",
+          "oklch(72% 0.0263 254.7)",
+          "oklch(84% 0.0163 254.7)",
+          "oklch(95% 0.0048 254.7)"
+        ]
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "button",
+        "value": "background .15s, border-color .15s, color .15s",
+        "purpose": "Show control state changes."
+      },
+      {
+        "name": "signal",
+        "value": ".38s ease-out",
+        "purpose": "Reveal the selected trace only when reduced motion is off."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "1200px"
+      },
+      {
+        "name": "stack",
+        "value": "960px"
+      },
+      {
+        "name": "mobile",
+        "value": "730px"
+      },
+      {
+        "name": "narrow",
+        "value": "400px"
+      },
+      {
+        "name": "single",
+        "value": "355px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Reset confirmation",
+      "kind": "button",
+      "refersTo": "confirm",
+      "description": "Reset confirmation preview.",
+      "html": "<button class=\"ds-confirm\">Reset simulation</button>",
+      "css": ".ds-confirm{font:650 .9375rem 'Manrope Variable', 'Noto Sans Devanagari Variable', sans-serif;background:var(--green,#48e5a0);color:var(--bg,#0c1119);border-radius:8px;padding:10px 14px;border:1px solid #425369}.ds-confirm{cursor:pointer;transition:background .15s,border-color .15s,color .15s}.ds-confirm:hover{border-color:var(--green,#48e5a0)}.ds-confirm:focus-visible{outline:2px solid var(--green,#48e5a0);outline-offset:4px}"
+    },
+    {
+      "name": "Health filter",
+      "kind": "chip",
+      "refersTo": "filter-active",
+      "description": "Health filter preview.",
+      "html": "<button class=\"ds-filter-active\" aria-pressed=\"true\">All <b>9</b></button>",
+      "css": ".ds-filter-active{font:650 .9375rem 'Manrope Variable', 'Noto Sans Devanagari Variable', sans-serif;background:var(--subtle,#1d2836);color:var(--text,#f2f6fa);border-radius:8px;padding:9px 11px;font-size:.8rem;border:1px solid #39475a;min-height:38px}.ds-filter-active{cursor:pointer;transition:background .15s,border-color .15s,color .15s}.ds-filter-active:hover{border-color:var(--green,#48e5a0)}.ds-filter-active:focus-visible{outline:2px solid var(--green,#48e5a0);outline-offset:4px}"
+    },
+    {
+      "name": "Slot picker",
+      "kind": "input",
+      "refersTo": "slot-picker",
+      "description": "Slot picker preview.",
+      "html": "<select class=\"ds-slot-picker\" aria-label=\"Selected slot\"><option>Slot 03 · Critical</option><option>Slot 04 · Healthy</option></select>",
+      "css": ".ds-slot-picker{font:650 .9375rem 'Manrope Variable', 'Noto Sans Devanagari Variable', sans-serif;background:var(--subtle,#1d2836);color:var(--text,#f2f6fa);border-radius:8px;padding:7px 11px;font-size:.84rem;border:1px solid #394659}.ds-slot-picker{cursor:pointer;transition:background .15s,border-color .15s,color .15s}.ds-slot-picker:hover{border-color:var(--green,#48e5a0)}.ds-slot-picker:focus-visible{outline:2px solid var(--green,#48e5a0);outline-offset:4px}"
+    },
+    {
+      "name": "Fault button",
+      "kind": "button",
+      "refersTo": "fault",
+      "description": "Fault button preview.",
+      "html": "<button class=\"ds-fault\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" color=\"var(--amber, #ffbb52)\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/></svg>Low voltage</button>",
+      "css": ".ds-fault{font:650 .9375rem 'Manrope Variable', 'Noto Sans Devanagari Variable', sans-serif;color:var(--text,#f2f6fa);border-radius:9px;padding:13px 4px;font-size:.83rem;display:grid;justify-items:center;gap:8px;background:#1e2937;border:1px solid #354253}.ds-fault{cursor:pointer;transition:background .15s,border-color .15s,color .15s}.ds-fault:hover{border-color:var(--green,#48e5a0)}.ds-fault:focus-visible{outline:2px solid var(--green,#48e5a0);outline-offset:4px}"
+    },
+    {
+      "name": "Partner message",
+      "kind": "custom",
+      "refersTo": "partner",
+      "description": "Partner message preview.",
+      "html": "<section class=\"ds-partner\" lang=\"hi\">सब ठीक है। इस स्लॉट में कोई खराबी नहीं मिली।</section>",
+      "css": ".ds-partner{font:650 .9375rem 'Manrope Variable', 'Noto Sans Devanagari Variable', sans-serif;color:var(--text,#f2f6fa);border-radius:12px;padding:16px 17px;font:520 1.06rem/1.6 'Noto Sans Devanagari Variable',sans-serif;background:color-mix(in srgb,var(--green,#48e5a0) 8%,var(--panel,#151d28));border:1px solid color-mix(in srgb,var(--green,#48e5a0) 28%,transparent)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Station operations console",
+    "overview": "Operators scan white locality names on dark slate, then follow a station’s health signal from its temperature trace to the latest event. The selected station stays easy to find even when its health changes.",
+    "keyCharacteristics": [
+      "Tabular readings with adjacent units",
+      "Named health states with matching dots",
+      "Hindi partner messages in Devanagari"
+    ],
+    "rules": [
+      {
+        "name": "The Selection Rule",
+        "body": "Keep the selected border mint even when the health label and trace turn amber or red.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do show the station ID and slot number together in details.",
+      "Do keep simulator and demo labels visible."
+    ],
+    "donts": [
+      "Don't rely on color alone to communicate health.",
+      "Don't use emoji for status or actions."
+    ]
+  }
+}
