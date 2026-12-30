@@ -15,6 +15,7 @@ import { warningText } from '../lib/warnings.js'
 import Sms, { useSms } from './sms.js'
 import Intake from './intake.js'
 import StationMap from './station-map.js'
+import Station3D from './station-3d.js'
 import { swapRates } from '../fixtures/stations.js'
 import { lostSwapEstimate } from '../lib/lost-swaps.js'
 import { activeJob } from '../lib/station-map.js'
@@ -255,6 +256,7 @@ function Details({ sms, context, board, station, slot, select, now, send, showRo
       {slot.isolated && <div className="isolation"><ShieldAlert size={17} />{faults[slot.fault].label} · Slot isolated</div>}
     </div>
     {!slot.incident?.diagnosis && <Partner key={[context, station.id, slot.number, slot.fault].join('|')} slot={slot} />}
+    <Station3D station={station} slot={slot} />
     <section className="telemetry">
       <h3><Activity size={19} />Slot telemetry</h3>
       <dl>{measures.map(([Icon, key, value, unit, affected]) =>
