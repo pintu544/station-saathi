@@ -50,3 +50,10 @@
 - [Twilio Messages](https://www.twilio.com/docs/messaging/api/message-resource) and [IncomingPhoneNumbers](https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource). Account credentials authenticate the call. Use From or MessagingServiceSid, one E.164 To, a fixed Body and subsequent message fetch for status. A queued submission does not confirm delivery.
 - [Azure Image Analysis 4.0](https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/how-to/call-analyze-image-40). Use the 2024-02-01 binary API with tags or read. Generic model labels only assist manual review.
 - Context7 could not import dynamic_credentials. Checked vendor docs directly. Modern Web Guidance forms, validation and accessibility searches informed explicit submit actions, named inputs and status announcements. Keep the existing Field Service job and evidence layout documented above.
+
+### Console refinement · 30 December 2026
+
+- Revisited [Station Partner](https://play.google.com/store/apps/details?id=com.batterysmart.partner) and the existing Field Service research. Show the locality, station ID and affected slot together, and keep partner warnings next to the asset.
+- Checked the [Lucide React guide](https://lucide.dev/guide/react/getting-started), installed Lucide implementation and [Next.js viewport metadata](https://nextjs.org/docs/app/api-reference/functions/generate-viewport). Use named icons and set the browser theme color to the console background.
+- [MDN speech recognition start event](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/start_event) distinguishes starting the microphone from listening. Wait for this event before showing capture feedback, and ignore it after cancellation.
+- Modern Web Guidance informed responsive grids, native keyboard controls, focus, accessible icon labels and reduced-motion treatment.

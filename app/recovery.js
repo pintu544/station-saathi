@@ -42,7 +42,7 @@ function Preview({ photo, kind, setBusy }) {
     return () => URL.revokeObjectURL(url)
   }, [photo])
   return <figure>
-    <img ref={ref} alt={labels[kind] + ' photo preview'} />
+    <img ref={ref} width="320" height="110" alt={labels[kind] + ' photo preview'} />
     <figcaption>{labels[kind]} · {photo.file.name}</figcaption>
     <EvidenceCheck photo={photo} label={labels[kind] + ' photo'} setBusy={setBusy} />
   </figure>

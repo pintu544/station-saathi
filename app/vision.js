@@ -1,3 +1,4 @@
+import { ImagePlus, ScanText } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { decodePhoto, visionLimit } from '../lib/photos.js'
 
@@ -66,6 +67,7 @@ const issues = {
 export function OcrInput({ disabled, busy, setBusy, onText }) {
   const [notice, setNotice] = useState('')
   const input = useRef(null)
+  const [filename, setFilename] = useState('')
   const upload = useUpload()
   async function read() {
     const file = input.current.files[0]
@@ -83,15 +85,21 @@ export function OcrInput({ disabled, busy, setBusy, onText }) {
     setBusy(false)
     if (result.error) return setNotice(issues[result.error] || 'Azure Vision से जवाब नहीं मिला। फिर कोशिश करें या रिपोर्ट लिखें।')
     input.current.value = ''
+    setFilename('')
     onText(result.text.trim())
     setNotice('टेक्स्ट जोड़ दिया है। दर्ज करने से पहले रिपोर्ट जाँचें।')
   }
   return <div className="speech ocr">
-    <label htmlFor="ocr">फ़ोटो से रिपोर्ट पढ़ें · Azure Vision OCR</label>
+    <h2><ScanText size={20} />फ़ोटो से रिपोर्ट पढ़ें</h2>
     <p id="ocr-help">JPEG, PNG या WebP · 4 MB तक। पढ़ने के लिए फ़ोटो Azure Vision को भेजी जाएगी।</p>
-    <input type="file" name="ocr" id="ocr" ref={input} accept="image/jpeg,image/png,image/webp"
-      aria-describedby="ocr-help" disabled={busy} onChange={() => setNotice('')} />
     <div className="voice-actions">
+      <label htmlFor="ocr"><ImagePlus size={18} />फ़ोटो चुनें
+        <input type="file" name="ocr" id="ocr" ref={input} accept="image/jpeg,image/png,image/webp"
+          aria-describedby="ocr-help" disabled={busy} onChange={event => {
+            setFilename(event.target.files[0]?.name ?? '')
+            setNotice('')
+          }} />
+      </label>
       {busy ? <button type="button" onClick={() => {
         upload.current.abort()
         setBusy(false)
@@ -99,6 +107,7 @@ export function OcrInput({ disabled, busy, setBusy, onText }) {
       }}>पढ़ना रद्द करें</button>
         : <button type="button" disabled={disabled} onClick={read}>फ़ोटो भेजें और पढ़ें</button>}
     </div>
+    {filename && <p className="file-name" dir="auto">{filename}</p>}
     <p role="status">{busy ? 'Azure Vision फ़ोटो पढ़ रहा है…' : notice}</p>
   </div>
 }

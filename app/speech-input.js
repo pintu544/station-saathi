@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Mic, Square } from 'lucide-react'
+import { Mic, MicOff, Square, Send } from 'lucide-react'
 import { maxAudioBytes, recordingTypes } from '../lib/recording.js'
 
 const denied = 'माइक की अनुमति नहीं मिली। अनुमति दें या नीचे लिखें।'
@@ -28,6 +28,7 @@ function dispose(job) {
 
 export default function SpeechInput({ onResult, setListening, disabled }) {
   const session = useRef(null)
+  const mic = useRef(null)
   const [browser, setBrowser] = useState(false)
   const [format, setFormat] = useState('')
   const [provider, setProvider] = useState('Sarvam की जाँच हो रही है…')
@@ -89,13 +90,18 @@ export default function SpeechInput({ onResult, setListening, disabled }) {
 
   function dictate() {
     if (disabled || session.current) return
-    const job = begin('browser', 'ब्राउज़र सुन रहा है…')
+    const job = begin('browser-starting', 'माइक चालू हो रहा है…')
     try {
       const Recognition = recognitionAPI()
       const speech = job.speech = new Recognition()
       speech.lang = 'hi-IN'
       speech.continuous = false
       speech.interimResults = false
+      speech.onstart = () => {
+        if (session.current !== job) return
+        setPhase('browser')
+        setNotice('ब्राउज़र सुन रहा है…')
+      }
       speech.onresult = event => {
         const result = event.results?.[event.resultIndex ?? 0]?.[0]?.transcript?.trim()
         finish(job, result ? 'ब्राउज़र ने लिखा है। रिपोर्ट जाँच लें।' : empty, result)
@@ -178,22 +184,54 @@ export default function SpeechInput({ onResult, setListening, disabled }) {
     }
   }
 
-  return <div className="speech">
-    <p id="sarvam-note">{provider}{!format && ' आप नीचे लिख सकते हैं।'}</p>
-    <div className="voice-actions">
-      {!phase && format && <button type="button" disabled={disabled} aria-describedby="sarvam-note" onClick={record}>
-        <Mic size={18} />हिंदी में रिकॉर्ड करें
-      </button>}
-      {!phase && browser && <button type="button" disabled={disabled} aria-describedby="browser-note" onClick={dictate}>
-        ब्राउज़र से बोलें
-      </button>}
-      {phase === 'recording' && <button type="button" onClick={() => stop(session.current, true)}>
-        <Square size={16} />रोकें और भेजें
-      </button>}
-      {phase === 'ready' && <button type="button" onClick={() => upload(session.current)}>रिकॉर्डिंग भेजें</button>}
-      {phase && <button type="button" onClick={() => finish(session.current, 'रद्द किया। रिपोर्ट नहीं बदली।')}>रद्द करें</button>}
+  const dictating = phase === 'browser-starting' || phase === 'browser'
+  const capturing = phase === 'recording' || phase === 'browser'
+  const canSpeak = Boolean(format || browser)
+  const recording = phase === 'recording'
+  const ready = phase === 'ready'
+  const pending = phase && !recording && !ready
+  const action = recording ? 'रोकें और भेजें' : ready ? 'रिकॉर्डिंग भेजें'
+    : format ? 'हिंदी में रिकॉर्ड करें' : 'ब्राउज़र से बोलें'
+
+  function activate() {
+    if (pending) return
+    if (recording) return stop(session.current, true)
+    if (ready) return upload(session.current)
+    if (format) record()
+    else dictate()
+  }
+
+  return <div className="speech recorder" data-capturing={capturing}>
+    <div className="mic-row">
+      {canSpeak ? <button ref={mic} className="mic-action" type="button" disabled={disabled}
+        aria-disabled={Boolean(pending)} aria-describedby={dictating || !format ? 'browser-note' : 'sarvam-note'}
+        onKeyDown={event => {
+          // Holding Enter to start a recording must never also send it.
+          if (event.key === 'Enter' && event.repeat) event.preventDefault()
+        }}
+        onClick={activate}>
+        <span className="mic-disc">
+          {recording ? <Square size={34} fill="currentColor" /> :
+            ready || phase === 'sending' ? <Send size={38} /> : <Mic size={48} />}
+        </span>
+        {pending ? <span className="sr-only">{notice}</span> : action}
+      </button> : <span className="mic-disc"><MicOff size={40} /></span>}
+      <div className="mic-info">
+        <p role="status">{notice}</p>
+        {phase && <button type="button" onClick={() => {
+          finish(session.current, 'रद्द किया। रिपोर्ट नहीं बदली।')
+          mic.current.focus()
+        }}>रद्द करें</button>}
+        {(format || !browser) && <p id="sarvam-note">{provider}{!format && ' आप नीचे लिख सकते हैं।'}</p>}
+        {browser && (!phase || dictating) && <>
+          {format && !phase && <button type="button" disabled={disabled} aria-describedby="browser-note" onClick={() => {
+            mic.current.focus()
+            dictate()
+          }}>ब्राउज़र से बोलें</button>}
+          <p id="browser-note">ब्राउज़र आपकी आवाज़ ऑनलाइन सेवा को भेज सकता है।</p>
+        </>}
+        {!format && browser && <p id="sarvam-note">{provider} आप नीचे लिख सकते हैं।</p>}
+      </div>
     </div>
-    {!phase && browser && <p id="browser-note">वैकल्पिक सुविधा में ब्राउज़र आपकी आवाज़ ऑनलाइन सेवा को भेज सकता है।</p>}
-    <p role="status">{notice}</p>
   </div>
 }

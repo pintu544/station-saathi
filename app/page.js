@@ -4,7 +4,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import {
   Activity, ArrowLeft, ArrowRight, BatteryCharging, BellRing, ChevronDown,
   CircleAlert, CircleCheck, Clock3, CloudFog, Expand, FlaskConical,
-  Gauge, LayoutGrid, ListTree, MapPin, MessageSquareText, Mic, PlugZap,
+  Gauge, Layers, LayoutGrid, ListTree, Map as MapIcon, MapPin, MessageSquareText, Mic, PlugZap,
   Radio, RotateCcw, ShieldAlert, ShieldCheck, Thermometer, ThermometerSun,
   TriangleAlert, Zap,
 } from 'lucide-react'
@@ -23,8 +23,11 @@ import { stageLabel } from '../lib/stage-label.js'
 import { availableReports, canInject, createBoard, faults, prioritySlot, reducer, start, status } from '../lib/simulator.js'
 
 const two = n => String(n).padStart(2, '0')
-const istOffset = 330 * 60 * 1000
-const clock = at => new Date(at + istOffset).toISOString().slice(11, 19)
+const timeFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+})
+const clock = at => timeFormat.format(at)
+const filters = { All: Layers, Healthy: CircleCheck, Warning: TriangleAlert, Critical: CircleAlert }
 const intakeView = 'हिंदी रिपोर्ट'
 const icons = { heat: ThermometerSun, smoke: CloudFog, swelling: Expand, voltage: Zap, current: PlugZap }
 function Health({ value }) {
@@ -40,13 +43,13 @@ function Trace({ slot, id }) {
     const [px, py] = points[i - 1]
     return `C${px + 2.5} ${py}, ${x - 2.5} ${y}, ${x} ${y}`
   }).join(' ')
-  return <svg className="trace" viewBox="0 0 124 38" aria-hidden="true">
+  return <svg className="trace" viewBox="-1 0 126 38" preserveAspectRatio="none" aria-hidden="true">
     <defs><linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-      <stop stopColor="currentColor" stopOpacity=".26" />
+      <stop stopColor="currentColor" stopOpacity=".34" />
       <stop offset="1" stopColor="currentColor" stopOpacity="0" />
     </linearGradient></defs>
     <path d={line + ' L120 38 H0 Z'} fill={`url(#${id})`} />
-    <path d={line} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    <path d={line} fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" strokeWidth="2" strokeLinecap="round" />
     <circle cx="120" cy={points.at(-1)[1]} r="3" fill="currentColor" />
   </svg>
 }
@@ -58,51 +61,51 @@ function StationOverview({ board, selected, slot, choose, filter, setFilter, mod
     <div className="section-head">
       <div className="pair">
         <h1>Station overview</h1>
-        <button className="view-toggle" onClick={() => setMode(mode === 'grid' ? 'map' : 'grid')}>
-          {mode === 'grid' ? <><MapPin size={16} />Map</> : <><LayoutGrid size={16} />Grid</>}
-        </button>
+        <span className="region"><MapPin size={15} />Delhi</span>
       </div>
-      <div className="filters" role="group" aria-label="Filter stations by health">
-        {['All', 'Healthy', 'Warning', 'Critical'].map(value =>
-          <button key={value} aria-pressed={filter === value} onClick={() => {
-            if (mode === 'route') setMode('map')
-            setFilter(value)
-            const first = board.find(s => matches(s, value))
-            if (first && !matches(selected, value)) choose(first, prioritySlot(first), false)
-          }}>
-            {value === 'All' ? value : <Health value={value} />}
-            <span>{board.filter(s => matches(s, value)).length}</span>
-          </button>)}
+      <div className="view-toggle" role="group" aria-label="Station view">
+        <button aria-pressed={mode === 'grid'} onClick={() => setMode('grid')}><LayoutGrid size={16} />Grid</button>
+        <button aria-pressed={mode !== 'grid'} onClick={() => setMode('map')}><MapIcon size={16} />Map</button>
       </div>
     </div>
-    {!stations.length ? <p>No stations match this filter.</p> : mode !== 'grid' ?
+    <div className="filters" role="group" aria-label="Filter stations by health">
+      {Object.entries(filters).map(([value, Icon]) =>
+        <button className={value} key={value} aria-pressed={filter === value} onClick={() => {
+          if (mode === 'route') setMode('map')
+          setFilter(value)
+          const first = board.find(s => matches(s, value))
+          if (first && !matches(selected, value)) choose(first, prioritySlot(first), false)
+        }}>
+          <Icon size={18} /><span className="filter-label">{value}</span>
+          <span>{board.filter(s => matches(s, value)).length}</span>
+        </button>)}
+    </div>
+    {!stations.length ? <p className="empty" role="status">No stations match this filter. Select All to see the network.</p> : mode !== 'grid' ?
       <StationMap {...{ stations, selected, slot, choose, mode, setMode }} /> :
       <div className="stations">
       {stations.map(station => {
         const slot = prioritySlot(station)
         return <button key={station.id} className={'station ' + status(slot)}
           aria-pressed={station === selected} onClick={() => choose(station, slot)}>
-          <span className="pair">
-            <span className="station-id">{station.id}</span>
-            <Health value={status(slot)} />
-          </span>
           <strong>{station.name}</strong>
-          <span className="pair reading">
-            <span><Thermometer size={17} />{slot.temperature}°C</span>
-            <Trace slot={slot} id={station.id} />
+          <Health value={status(slot)} />
+          <span className="station-id"><span translate="no">{station.id}</span> · Slot {two(slot.number)}
+            {slot.fault && <span className="fault-name">{faults[slot.fault].label}</span>}
           </span>
+          <span className="reading"><Thermometer size={17} />{slot.temperature}°C</span>
+          <Trace slot={slot} id={station.id} />
         </button>
       })}
     </div>}
   </>
 }
 
-function IncidentList({ incidents, choose, history }) {
+function IncidentList({ incidents, choose, history, selectedSlot }) {
   return <>
     <h1>Incidents</h1>
     <div className="list">
       {incidents.map(({ station, slot }) =>
-        <button key={station.id + slot.number} onClick={() => choose(station, slot)}>
+        <button key={station.id + slot.number} aria-pressed={slot === selectedSlot} onClick={() => choose(station, slot)}>
           <span><strong>{station.name}</strong><small>{station.id} · Slot {two(slot.number)}</small></span>
           <span>{slot.incident.symptoms}<small>{stageLabel(slot.incident)}</small></span>
           <Health value={status(slot)} /><ArrowRight size={16} />
@@ -115,7 +118,7 @@ function IncidentList({ incidents, choose, history }) {
 function SlotPicker({ station, slot, select }) {
   return <label className="picker">
     Slot {two(slot.number)} <ChevronDown size={15} />
-    <select aria-label="Selected slot" value={slot.number} onChange={e => select(Number(e.target.value))}>
+    <select name="slot" autoComplete="off" aria-label="Selected slot" value={slot.number} onChange={e => select(Number(e.target.value))}>
       {station.slots.map(item => <option key={item.number} value={item.number}>
         Slot {two(item.number)} · {status(item)}
       </option>)}
@@ -149,7 +152,7 @@ function Injector({ board, station, slot, select, send }) {
 function Partner({ slot }) {
   const prompt = { warning: 'isolation', slot: slot.number, hazard: slot.fault }
   return <section className={'partner ' + status(slot)} lang="hi">
-    <h3><MessageSquareText size={18} />पार्टनर के लिए संदेश <span>डेमो</span></h3>
+    <h3>{slot.isolated ? <ShieldAlert size={20} /> : <MessageSquareText size={18} />}पार्टनर के लिए संदेश <span>डेमो</span></h3>
     {slot.isolated ? <>
       <p>{warningText(prompt)}</p>
       <WarningPlayer prompt={prompt} />
@@ -220,7 +223,23 @@ function LostSwaps({ incident, now }) {
   </div>
 }
 
-function Details({ sms, context, board, station, slot, now, send, showRoute, back, focusRef }) {
+function SlotBank({ station, slot, select }) {
+  return <div className="slot-bank" role="radiogroup" aria-label={station.name + ' slots'}>
+    {station.slots.map(item => {
+      const health = status(item)
+      const label = 'Slot ' + two(item.number) + ' · ' + health
+      const Icon = filters[health]
+      return <label key={item.number} className={health} title={label}>
+        <input type="radio" name="station-slot" value={item.number} checked={slot === item}
+          aria-label={label} onChange={() => select(item.number)} />
+        {health === 'Healthy' ? <i /> : <Icon size={14} />}
+        {two(item.number)}
+      </label>
+    })}
+  </div>
+}
+
+function Details({ sms, context, board, station, slot, select, now, send, showRoute, back, focusRef }) {
   const measures = [
     [Thermometer, 'Temp', slot.temperature, '°C', slot.temperature > 60],
     [Zap, 'Voltage', slot.voltage.toFixed(1), 'V', slot.voltage < 52],
@@ -232,7 +251,10 @@ function Details({ sms, context, board, station, slot, now, send, showRoute, bac
     <div className="detail-heading">
       <div className="pair"><h2>{station.name}</h2><Health value={status(slot)} /></div>
       <div className="location"><MapPin size={15} />{station.id} <span>·</span> Slot {two(slot.number)} <span>·</span> Simulated</div>
+      <SlotBank {...{ station, slot, select }} />
+      {slot.isolated && <div className="isolation"><ShieldAlert size={17} />{faults[slot.fault].label} · Slot isolated</div>}
     </div>
+    {!slot.incident?.diagnosis && <Partner key={[context, station.id, slot.number, slot.fault].join('|')} slot={slot} />}
     <section className="telemetry">
       <h3><Activity size={19} />Slot telemetry</h3>
       <dl>{measures.map(([Icon, key, value, unit, affected]) =>
@@ -248,7 +270,6 @@ function Details({ sms, context, board, station, slot, now, send, showRoute, bac
     {slot.incident?.diagnosis && <Guide {...{ slot, send }} />}
     {slot.incident && <Recovery key={station.id + slot.number} {...{ board, station, incident: slot.incident, send, clock, showRoute }} />}
     <Timeline key={station.id + slot.number + slot.incident?.history[0].at} slot={slot} />
-    {!slot.incident?.diagnosis && <Partner key={[context, station.id, slot.number, slot.fault].join('|')} slot={slot} />}
     {slot.incident && <Sms key={[context, station.id, slot.number, slot.fault, slot.incident.history.length].join('|')} {...{ slot, sms }} />}
   </aside>
 }
@@ -293,7 +314,7 @@ export default function Board() {
       setView('Ops board')
       setFilter('All')
     }
-    if (focus && (view === intakeView || window.matchMedia('(max-width: 960px)').matches)) {
+    if (focus && (view !== 'Ops board' || window.matchMedia('(max-width: 960px)').matches)) {
       requestAnimationFrame(() => {
         details.current.focus({ preventScroll: true })
         details.current.scrollIntoView({ block: 'start' })
@@ -337,8 +358,9 @@ export default function Board() {
     dialog.current.close()
   }
   return <>
+    <a className="skip" href="#workspace">Skip to main content</a>
     <header><div className="wrap bar">
-      <div className="brand"><span><BatteryCharging size={27} strokeWidth={2.4} /></span>Station Saathi</div>
+      <div className="brand" translate="no"><span><BatteryCharging size={27} strokeWidth={2.4} /></span>Station Saathi</div>
       <nav>
         {['Ops board', 'Incidents', intakeView].map(name => <button key={name} lang={name === intakeView ? 'hi' : 'en'} onClick={() => setView(name)}
           aria-current={name === view ? 'page' : undefined}>
@@ -354,7 +376,7 @@ export default function Board() {
         </button>
       </div>
     </div></header>
-    <main className="wrap">
+    <main id="workspace" className="wrap" tabIndex={-1}>
       {view === intakeView ? <Intake board={board} text={draft} setText={setDraft} onReport={(transcript, target, item) => {
         setDraft('')
         dispatch({ type: 'report', at: now, transcript })
@@ -363,10 +385,10 @@ export default function Board() {
         <div className="workspace" ref={overview} tabIndex={-1}>
           {view === 'Ops board' ? <StationOverview {...{ board, selected: station, slot, choose, filter, setFilter, setMode }}
             mode={mode === 'route' && !activeJob(slot.incident) ? 'map' : mode} />
-            : <IncidentList {...{ incidents, choose, history }} />}
+            : <IncidentList selectedSlot={slot} {...{ incidents, choose, history }} />}
           <Injector {...{ board, station, slot, select, send }} />
         </div>
-        <Details sms={sms} context={view + resetKey} {...{ board, station, slot, now, send, showRoute }} focusRef={details} back={() => { setView('Ops board'); overview.current.focus({ preventScroll: true }); window.scrollTo(0, 0) }} />
+        <Details sms={sms} context={view + resetKey} {...{ board, station, slot, select, now, send, showRoute }} focusRef={details} back={() => { setView('Ops board'); overview.current.focus({ preventScroll: true }); window.scrollTo(0, 0) }} />
         <div role="status" className="sr-only">{station.name} slot {slotNumber}, {status(slot)}. {slot.incident?.symptoms} {slot.incident?.state}. {slot.isolated && 'Slot isolated. Ops alerted.'}</div>
       </>}
     </main>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { MapPin } from 'lucide-react'
 import { mapLayout, mapSize } from '../lib/station-map.js'
 import { prioritySlot, status } from '../lib/simulator.js'
 
@@ -36,6 +37,7 @@ export default function StationMap({ stations, selected, slot, choose, mode, set
         {route && <Route route={route} />}
         {pins.map(pin => <button key={pin.station.id} {...control(pin.station, closeUp ? slot : undefined)}
           className={'map-pin ' + status(closeUp ? slot : prioritySlot(pin.station))} style={position(pin)}>
+          <MapPin fill="currentColor" strokeWidth={1.5} />
           {pin.station.id.slice(-2)}
         </button>)}
         <a className="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>

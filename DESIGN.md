@@ -11,18 +11,20 @@ colors:
   line: "#2a3544"
   text: "#f2f6fa"
   muted: "#a3b1c3"
+  controlLine: "#61758c"
+  filterSelected: "#293748"
 typography:
   headline:
     fontFamily: "'Manrope Variable', 'Noto Sans Devanagari Variable', sans-serif"
-    fontSize: "clamp(1.5rem, 2vw, 1.85rem)"
+    fontSize: "clamp(1.5rem, 1rem + 1vw, 1.95rem)"
     fontWeight: 750
     lineHeight: 1.25
     letterSpacing: "-.03em"
   title:
     fontFamily: "'Manrope Variable', 'Noto Sans Devanagari Variable', sans-serif"
-    fontSize: "clamp(1.06rem, 1.42vw, 1.3rem)"
-    fontWeight: 730
-    letterSpacing: "-.02em"
+    fontSize: "1.18rem"
+    fontWeight: 760
+    letterSpacing: "-.024em"
   body:
     fontFamily: "'Manrope Variable', 'Noto Sans Devanagari Variable', sans-serif"
     fontSize: ".9375rem"
@@ -51,15 +53,15 @@ components:
   nav-active:
     textColor: "{colors.green}"
   filter-active:
-    backgroundColor: "{colors.subtle}"
+    backgroundColor: "{colors.filterSelected}"
     textColor: "{colors.text}"
     rounded: "{rounded.control}"
-    padding: "9px 11px"
+    padding: "8px 16px"
   station:
     backgroundColor: "{colors.panel}"
     textColor: "{colors.text}"
     rounded: "{rounded.panel}"
-    padding: "17px 18px 15px"
+    padding: "17px 18px 13px"
   slot-picker:
     backgroundColor: "{colors.subtle}"
     textColor: "{colors.text}"
@@ -68,7 +70,7 @@ components:
   fault:
     textColor: "{colors.text}"
     rounded: "{rounded.fault}"
-    padding: "13px 4px"
+    padding: "11px 4px"
   advance:
     textColor: "{colors.text}"
     rounded: "{rounded.control}"
@@ -82,7 +84,7 @@ components:
     textColor: "{colors.text}"
     typography: "{typography.partner}"
     rounded: "{rounded.message}"
-    padding: "16px 17px"
+    padding: "15px 16px"
 ---
 
 # Station Saathi design system
@@ -109,7 +111,7 @@ Use Manrope for English and tabular numbers for comparable values. Give station 
 
 ## Layout
 
-Center the workspace at 93% width, capped at 1440px. The station grid and details use a 2∶1 split with at least 360px for details. At 960px and below, stack them and move the partner message directly below the back button. The grid drops from three columns to two at 730px and one at 355px. Telemetry wraps to two columns when its container is 255px wide or narrower.
+Center the workspace at 93% width, capped at 1440px. The station grid and details use a 2∶1 split with at least 360px for details. At 960px and below, stack them and focus station details on selection. Show the station, slot and isolation warning before telemetry. At 730px use two columns. At 560px switch to compact rows with locality and ID on the left, trace in the middle and temperature and health on the right. Telemetry wraps to two columns when its container is 255px wide or narrower.
 
 ## Elevation & Depth
 
@@ -122,10 +124,16 @@ Round panels more generously than controls. Keep status dots and timeline nodes 
 ## Components
 
 - **Navigation and filters** use an underline for the current view and a filled surface for the pressed filter.
-- **Station buttons** pair the priority slot’s temperature with its trace. A white focus outline stays visible around the mint selection border.
-- **Slot controls** use a native select and labelled fault buttons. Disabled actions mute the icon and label together.
+- **Station buttons** pair locality and priority slot with a reading and its trace. Show fault names where space permits. A white focus outline stays visible around the mint selection border.
+- **Slot controls** share the same selection between the eight radio buttons in details and the native select in the injector. Label every fault button. Disabled actions mute the icon and label together.
 - **Remote checks** keep live telemetry above the original diagnosis and a Hindi guide. Use a mint button to request a reading, an outlined button to escalate and a timeline entry for every sample. A hazard replaces the guide with the priority warning.
 - **Incident details** show the last three events by default. Tint the latest node and the Hindi message with the selected slot’s health color.
+
+## Hindi reporting and motion
+
+Keep the primary mic and its Hindi label together. Use a 112px disc on desktop and 104px at phone widths. Place the editable report above the optional photo upload. Show the provider disclosure near each speech control. Keep typing available when there is no voice service.
+
+Keep telemetry and keyboard navigation still. Give deliberate presses 160ms of transform feedback. During capture, pulse only the outer ring three times. Leave the red state and Hindi recording status visible until capture ends. With reduced motion, keep state changes and remove movement.
 
 ## Do's and Don'ts
 
